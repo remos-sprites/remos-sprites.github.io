@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Sprites Workshop</title>
+<meta name="description" content="The online portfolio of Remos. Pre-rendered 3D sprites for games.">
+<style>
+/* ---------- fonts (stored in /fonts, nothing loaded from Google) ---------- */
+@font-face { font-family: Cinzel; font-weight: 700; font-display: swap; src: url(fonts/cinzel-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD; }
+@font-face { font-family: Cinzel; font-weight: 700; font-display: swap; src: url(fonts/cinzel-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Plex Sans"; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD; }
+@font-face { font-family: "Plex Sans"; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-sans-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Plex Sans"; font-weight: 600; font-display: swap; src: url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD; }
+@font-face { font-family: "Plex Sans"; font-weight: 600; font-display: swap; src: url(fonts/ibm-plex-sans-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2C60-2C7F,U+A720-A7FF; }
+
+:root {
+  --bg: #1c1c1c;
+  --metal-1: #262626;
+  --metal-2: #212121;
+  --edge: #333333;
+  --dark: #111111;
+  --hi: rgba(255, 255, 255, .05);
+  --slot: #161616;
+  --text: #b5b5b5;
+  --bright: #d8d8d8;
+  --dim: #858585;
+  --faint: #666666;
+  --accent: #f9c959;
+  --accent-lo: #8a6f30;
+  --serif: Cinzel, Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font: 16px/1.6 "Plex Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--text); text-decoration: none; }
+a:hover { color: var(--accent); }
+::selection { background: var(--accent); color: #000; }
+.serif { font-family: var(--serif); font-weight: 700; letter-spacing: .1em; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 28px; }
+
+/* ---------- layout: sidebar on the left, work on the right ---------- */
+.layout { display: grid; grid-template-columns: 210px 1fr; gap: 56px; align-items: start; padding-top: 48px; }
+.side { position: sticky; top: 48px; }
+.logo { display: block; margin-bottom: 22px; }
+.logo img { display: block; max-width: 72px; max-height: 72px; }
+.site-title { line-height: 1.25; }
+.site-title small { display: block; font-size: 11px; letter-spacing: .16em; color: var(--dim); margin-bottom: 6px; }
+.site-title span { display: block; font-size: 24px; color: var(--accent); }
+.tagline { color: var(--dim); font-size: 14px; line-height: 1.55; margin: 14px 0 36px; }
+
+.menu { font-size: 12px; }
+.tabs { display: flex; flex-direction: column; border-left: 1px solid var(--edge); }
+.menu a { color: var(--dim); white-space: nowrap; }
+.tabs a { padding: 8px 0 8px 16px; margin-left: -1px; border-left: 2px solid transparent; }
+.menu a:hover { color: var(--text); }
+.tabs a.on { color: var(--accent); border-color: var(--accent); }
+.menu .contact { display: inline-block; margin-top: 28px; padding-left: 17px; }
+.menu .contact:hover { color: var(--accent); }
+
+.content { min-width: 0; }
+
+/* ---------- sections + cards ---------- */
+section.cat { margin-bottom: 56px; }
+.cat-head { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+.cat-head h2 { font-size: 15px; color: var(--bright); }
+.cat-head .line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--edge), transparent 75%); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+.metal { background: linear-gradient(180deg, var(--metal-1), var(--metal-2)); border: 1px solid var(--dark); box-shadow: inset 1px 1px 0 var(--hi), 0 0 0 1px var(--edge); }
+.card { padding: 8px; cursor: zoom-in; outline: none; transition: box-shadow .15s, transform .15s; }
+.card:hover, .card:focus-visible { transform: translateY(-2px); box-shadow: inset 1px 1px 0 var(--hi), 0 0 0 1px var(--accent-lo); }
+.slot { height: 240px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--slot); border: 1px solid var(--dark); box-shadow: inset 0 2px 10px rgba(0,0,0,.5); }
+.tilefill { width: 100%; height: 100%; }
+.meta { padding: 12px 6px 4px; }
+.title { font-weight: 600; font-size: 15px; color: var(--text); transition: color .15s; }
+.card:hover .title, .card:focus-visible .title { color: var(--accent); }
+.credit { font-size: 13px; color: var(--dim); }
+.info { font-size: 13px; color: var(--faint); }
+
+/* never let the browser blur a sprite when it's scaled up */
+.sprite, .tilefill, .lb-tile { image-rendering: pixelated; image-rendering: crisp-edges; }
+.sprite.thumb { image-rendering: auto; }
+img.sprite { display: block; }
+
+/* ---------- about / contact panel ---------- */
+.about { display: grid; grid-template-columns: 1.3fr 1fr; margin: 8px 0 48px; scroll-margin-top: 48px; }
+.about > div { padding: 36px 40px; }
+.about > div + div { border-left: 1px solid var(--dark); box-shadow: inset 1px 0 0 var(--hi); }
+.about h3 { font-size: 13px; margin-bottom: 14px; color: var(--bright); }
+.about p { color: var(--dim); max-width: 500px; }
+.jobs { list-style: none; margin-top: 22px; display: grid; gap: 10px; }
+.jobs b { display: block; font-weight: 600; color: var(--text); }
+.jobs span { font-size: 14px; color: var(--dim); }
+.status { display: flex; align-items: center; gap: 9px; font-size: 14px; margin-bottom: 4px; }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #c0454a; }
+.status.yes::before { background: #6fbf73; }
+.status-note { font-size: 14px; color: var(--dim); margin-bottom: 18px; }
+.contacts { list-style: none; display: grid; gap: 6px; }
+.contacts li { display: grid; grid-template-columns: 76px 1fr; }
+.contacts li > span { font-size: 14px; color: var(--faint); }
+.contacts a { color: var(--accent); }
+.contacts a:hover { color: var(--bright); }
+
+footer { border-top: 1px solid var(--dark); box-shadow: 0 -1px 0 var(--edge); padding: 20px 0 40px; color: var(--faint); font-size: 13px; }
+
+/* ---------- lightbox ---------- */
+.lb { position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(18,18,18,.97); }
+.lb.open { display: flex; }
+.lb-stage { padding: 32px; min-width: 220px; min-height: 180px; display: flex; align-items: center; justify-content: center; }
+.lb-tile { width: min(78vw, 720px); height: min(56vh, 440px); }
+.lb-cap { text-align: center; }
+.lb-cap .t { font-size: 16px; color: var(--accent); letter-spacing: .1em; }
+.lb-cap .c { font-size: 14px; color: var(--dim); margin-top: 2px; }
+.lb-cap .s { font-size: 13px; color: var(--faint); }
+.lb button { position: absolute; background: none; border: 0; color: var(--dim); font-size: 34px; line-height: 1; padding: 20px; cursor: pointer; }
+.lb button:hover { color: var(--accent); }
+.lb .prev { left: 4px; top: 50%; transform: translateY(-50%); }
+.lb .next { right: 4px; top: 50%; transform: translateY(-50%); }
+.lb .close { top: 4px; right: 4px; font-size: 28px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 32px; }
+  .side { min-width: 0; position: static; border-bottom: 1px solid var(--dark); box-shadow: 0 1px 0 var(--edge); margin-bottom: 32px; }
+  .logo img { max-width: 52px; max-height: 52px; }
+  .site-title small { display: inline; font-size: 12px; margin: 0; }
+  .site-title span { display: inline; font-size: 19px; margin-left: 6px; }
+  .tagline { margin: 8px 0 20px; }
+  .tabs { flex-direction: row; gap: 12px; letter-spacing: .05em; border-left: 0; overflow-x: auto; scrollbar-width: none; }
+  .tabs a { padding: 0 0 14px; margin: 0 0 -1px; border-left: 0; border-bottom: 2px solid transparent; font-size: 11px; }
+  .menu .contact { display: none; }
+  .about { grid-template-columns: 1fr; }
+  .about > div { padding: 28px 24px; }
+  .about > div + div { border-left: 0; border-top: 1px solid var(--dark); box-shadow: inset 0 1px 0 var(--hi); }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap layout">
+  <aside class="side">
+    <a class="logo" id="logo" href="#all" hidden></a>
+    <h1 class="site-title serif" id="title"></h1>
+    <p class="tagline" id="tagline"></p>
+    <nav class="menu serif">
+      <div class="tabs" id="tabs"></div>
+      <a class="contact" href="#contact">CONTACT</a>
+    </nav>
+  </aside>
+
+  <div class="content">
+    <main id="sections"></main>
+
+    <section class="about metal" id="contact">
+      <div>
+        <h3 class="serif">ABOUT</h3>
+        <p id="about"></p>
+        <ul class="jobs" id="jobs"></ul>
+      </div>
+      <div>
+        <h3 class="serif">CONTACT</h3>
+        <div id="status"></div>
+        <ul class="contacts" id="contacts"></ul>
+      </div>
+    </section>
+
+    <footer id="copy"></footer>
+  </div>
+</div>
+
+<div class="lb" id="lb">
+  <button class="close" aria-label="Close">×</button>
+  <button class="prev" aria-label="Previous">‹</button>
+  <div class="lb-stage" id="lb-stage"></div>
+  <div class="lb-cap"><div class="t serif"></div><div class="c"></div><div class="s"></div></div>
+  <button class="next" aria-label="Next">›</button>
+</div>
+
+<script>
+/* =====================================================================
+   Everything shown on the page comes from:
+     settings.txt          your name, about, contact, category order
+     images/<folder>/      one folder = one category, found automatically
+     images/cards.txt      title + credit for each image, and their order
+     assets/               logo.png, favicon.png
+   You shouldn't need to edit anything in this file.
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const dpr = () => window.devicePixelRatio || 1;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const IMG_EXT = /\.(png|apng|gif|webp|avif|jpe?g)$/i;
+const R = p => (window.PREVIEW_URLS && window.PREVIEW_URLS[p]) || p;   // only used by the offline preview
+
+/* ---------- reading the text files ---------- */
+async function getText(path) {
+  const r = await fetch(path, { cache: "no-cache" });
+  if (!r.ok) throw new Error(path + " " + r.status);
+  return r.text();
+}
+const lines = txt => txt.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+function parseSettings(txt) {
+  const s = { jobs: [], links: [] };
+  for (const l of lines(txt)) {
+    const i = l.indexOf(":"); if (i < 0) continue;
+    const key = l.slice(0, i).trim().toLowerCase(), val = l.slice(i + 1).trim();
+    if (key === "job") { const [role, company, years] = val.split("|").map(x => x.trim()); s.jobs.push({ role, company, years }); }
+    else if (key === "link") { const j = val.indexOf("|"); if (j > 0) s.links.push({ label: val.slice(0, j).trim(), url: val.slice(j + 1).trim() }); }
+    else s[key] = val;
+  }
+  return s;
+}
+function parseCards(txt) {
+  // imagename = Title | Copyright © whoever      (line order = display order, newest first)
+  const map = {}; let n = 0;
+  for (const l of lines(txt)) {
+    const i = l.indexOf("="); if (i < 0) continue;
+    const rest = l.slice(i + 1);
+    const j = rest.indexOf("|");
+    let title = (j < 0 ? rest : rest.slice(0, j)).trim();
+    let credit = j < 0 ? "" : rest.slice(j + 1).trim();
+    if (/^copyright\s*(©|\(c\))?\s*$/i.test(credit)) credit = "";        // "Copyright ©" with nothing after it = no credit
+    map[l.slice(0, i).trim().toLowerCase()] = { title, credit, pos: n++ };
+  }
+  return map;
+}
+const list = v => (v || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
+
+/* ---------- finding the images ---------- */
+async function listImages() {
+  try { return JSON.parse(await getText("manifest.json")); }               // written by build.py / GitHub
+  catch (e) {
+    // Fallback: ask GitHub directly what's in the images folder
+    const host = location.hostname;
+    if (!host.endsWith(".github.io")) throw e;
+    const owner = host.split(".")[0];
+    const first = location.pathname.split("/").filter(Boolean)[0];
+    const repo = first && !first.includes(".") ? first : host;
+    let r = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`);
+    if (!r.ok) r = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/main?recursive=1`);
+    if (!r.ok) throw e;
+    const out = {};
+    for (const t of (await r.json()).tree) {
+      const parts = t.path.split("/");
+      if (t.type === "blob" && parts.length === 3 && parts[0] === "images" && IMG_EXT.test(parts[2]) && !/^[._]/.test(parts[1] + parts[2]))
+        (out[parts[1]] ||= []).push({ f: parts[2], t: 0 });
+    }
+    return out;
+  }
+}
+const nice = s => s.replace(/^\d+[\s._-]*/, "").replace(/[-_]+/g, " ").trim();
+const nameFromFolder = f => nice(f).replace(/\b\w/g, c => c.toUpperCase());
+
+/* ---------- sizing: native size, adjusted for display scaling so nothing gets stretched ---------- */
+function place(img, boxW, boxH, want) {
+  const w = img.naturalWidth, h = img.naturalHeight;
+  let s = want;
+  while (s > 1 && (w * s > boxW * dpr() || h * s > boxH * dpr())) s--;
+  img.classList.remove("thumb");
+  if (w > boxW * dpr() || h > boxH * dpr()) {            // too big even at native size: shrink as a preview
+    const k = Math.min(boxW / w, boxH / h);
+    img.style.width = w * k + "px"; img.style.height = h * k + "px";
+    img.classList.add("thumb"); return 0;
+  }
+  img.style.width = w * s / dpr() + "px"; img.style.height = h * s / dpr() + "px";
+  return s;
+}
+function tileBg(el, img, s) {
+  const w = img.naturalWidth * s / dpr(), h = img.naturalHeight * s / dpr();
+  el.style.backgroundImage = el._iso ? `url("${el._src}"), url("${el._src}")` : `url("${el._src}")`;
+  el.style.backgroundSize = el._iso ? `${w}px ${h}px, ${w}px ${h}px` : `${w}px ${h}px`;
+  if (el._iso) el.style.backgroundPosition = `0 0, ${w / 2}px ${h / 2}px`;
+}
+function makeTile(cls, src, iso) { const t = document.createElement("div"); t.className = cls; t._src = src; t._iso = iso; return t; }
+function sizeAll() {
+  $$(".card").forEach(card => {
+    const img = card._img, slot = $(".slot", card);
+    if (!img.naturalWidth || !slot.clientWidth) return;
+    if (card._tile) tileBg($(".tilefill", card), img, 1);
+    else place(img, slot.clientWidth - 24, slot.clientHeight - 24, 1);
+  });
+}
+
+async function frameCount(url) {
+  // reads the frame count from animated GIF, PNG/APNG and WebP files
+  try {
+    const b = new Uint8Array(await (await fetch(url)).arrayBuffer());
+    const at = (i, s) => s.split("").every((ch, k) => b[i + k] === ch.charCodeAt(0));
+    if (at(0, "GIF8")) {
+      let n = 0;
+      for (let i = 0; i < b.length - 2; i++) if (b[i] === 0x21 && b[i + 1] === 0xF9 && b[i + 2] === 0x04) n++;
+      return Math.max(1, n);
+    }
+    if (b[0] === 0x89 && at(1, "PNG")) {                       // APNG: 'acTL' chunk holds the frame count
+      for (let i = 8; i < Math.min(b.length, 4096); i++)
+        if (at(i, "acTL")) return ((b[i + 4] << 24) | (b[i + 5] << 16) | (b[i + 6] << 8) | b[i + 7]) >>> 0;
+      return 1;
+    }
+    if (at(0, "RIFF") && at(8, "WEBP")) {                      // animated WebP: one 'ANMF' chunk per frame
+      let n = 0, i = 12;
+      while (i + 8 <= b.length) {
+        const size = b[i + 4] | (b[i + 5] << 8) | (b[i + 6] << 16) | (b[i + 7] << 24);
+        if (at(i, "ANMF")) n++;
+        i += 8 + size + (size & 1);
+      }
+      return Math.max(1, n);
+    }
+    return 1;
+  } catch { return 0; }
+}
+
+/* ---------- assets: logo + favicon, shown only if the file exists ---------- */
+function tryImage(paths, ok) {
+  if (!paths.length) return;
+  const im = new Image();
+  im.onload = () => ok(paths[0]);
+  im.onerror = () => tryImage(paths.slice(1), ok);
+  im.src = paths[0];
+}
+
+/* ================================ build the page ================================ */
+async function init() {
+  const S = parseSettings(await getText("settings.txt").catch(() => ""));
+  const cards = parseCards(await getText("images/cards.txt").catch(() => ""));
+  const name = S.name || "Portfolio";
+
+  document.title = S["tab title"] || `${name} — Portfolio`;
+  $("#title").innerHTML = `<small>THE ONLINE PORTFOLIO OF</small><span>${esc(name).toUpperCase()}</span>`;
+  $("#tagline").textContent = S.tagline || "";
+  // footer: copyright + reuse notice ("footer note:" in settings.txt replaces the second sentence if you ever add it)
+  $("#copy").textContent = `© ${new Date().getFullYear()} ${S["full name"] || name} and respective clients. ` +
+    (S["footer note"] || "Artwork not for reuse without permission.");
+  tryImage(["assets/logo.png", "assets/logo.gif", "assets/logo.webp"].map(R), src => { const l = $("#logo"); l.hidden = false; l.innerHTML = `<img src="${src}" alt="${esc(S["tab title"] || name)}">`; });
+  tryImage(["assets/favicon.png", "assets/favicon.ico"].map(R), src => document.head.insertAdjacentHTML("beforeend", `<link rel="icon" href="${src}">`));
+
+  // about + contact
+  $("#about").textContent = S.about || "";
+  $("#jobs").innerHTML = S.jobs.map(j => `<li><b>${esc(j.role)}</b><span>${esc([j.company, j.years].filter(Boolean).join(" · "))}</span></li>`).join("");
+  if (S.available) {
+    const yes = /^(yes|true|y|1)$/i.test(S.available);
+    $("#status").innerHTML = `<div class="status ${yes ? "yes" : ""}">${yes ? "Available for work" : "Currently unavailable"}</div>` +
+      (S["availability note"] ? `<div class="status-note">${esc(S["availability note"])}</div>` : "");
+  }
+  const contacts = $("#contacts");
+  const crow = (label, html) => contacts.insertAdjacentHTML("beforeend", `<li><span>${label}</span><div>${html}</div></li>`);
+  if (S.email) crow("E-mail", `<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`);
+  if (S.discord) crow("Discord", esc(S.discord));
+  S.links.forEach(l => crow(esc(l.label), `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>`));
+
+  // categories from folders
+  let folders;
+  try { folders = await listImages(); }
+  catch {
+    $("#sections").innerHTML = `<p style="color:var(--dim)">Couldn't load the image list. To preview on your computer, run <b>python3 build.py --serve</b> in the site folder.</p>`;
+    return;
+  }
+  const order = list(S.categories), iso = list(S["iso tiles"]), square = list(S["square tiles"]);
+  const rank = f => { const i = order.indexOf(f.toLowerCase()); return i < 0 ? 999 : i; };
+  const CATS = Object.keys(folders).filter(f => folders[f].length)
+    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+    .map(f => ({
+      id: f.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      name: nameFromFolder(f),
+      tile: iso.includes(f.toLowerCase()) ? "iso" : square.includes(f.toLowerCase()) ? "square" : false,
+      items: folders[f]
+        .map(x => typeof x === "string" ? { f: x, t: 0 } : x)
+        .map(x => {
+          const c = cards[x.f.replace(IMG_EXT, "").toLowerCase()];
+          return {
+            file: R(`images/${encodeURIComponent(f)}/${encodeURIComponent(x.f)}`),
+            title: c ? c.title : "",
+            credit: c ? c.credit : "",
+            pos: c ? c.pos : -1,          // -1 = not in cards.txt yet
+            t: x.t || 0,
+          };
+        })
+        // not listed in cards.txt yet -> on top, newest upload first; then cards.txt order
+        .sort((a, b) => (a.pos < 0) !== (b.pos < 0) ? (a.pos < 0 ? -1 : 1) : a.pos < 0 ? b.t - a.t : a.pos - b.pos),
+    }));
+
+  const tabs = $("#tabs"), sections = $("#sections");
+  tabs.innerHTML = `<a href="#all" data-id="all">ALL</a>` + CATS.map(c => `<a href="#${c.id}" data-id="${c.id}">${esc(c.name).toUpperCase()}</a>`).join("");
+  CATS.forEach(cat => {
+    const sec = document.createElement("section");
+    sec.className = "cat"; sec.dataset.id = cat.id;
+    sec.innerHTML = `<div class="cat-head"><h2 class="serif">${esc(cat.name).toUpperCase()}</h2><div class="line"></div></div><div class="grid"></div>`;
+    cat.items.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "card metal"; card.tabIndex = 0;
+      card.innerHTML = `<div class="slot"></div><div class="meta"><div class="title"></div><div class="credit"></div><div class="info">&nbsp;</div></div>`;
+      if (item.title) $(".title", card).textContent = item.title; else $(".title", card).remove();
+      if (item.credit) $(".credit", card).textContent = item.credit; else $(".credit", card).remove();
+      const img = new Image();
+      img.className = "sprite"; img.alt = item.title || item.credit || "";
+      $(".slot", card).appendChild(cat.tile ? makeTile("tilefill", item.file, cat.tile === "iso") : img);
+      img.onload = async () => {
+        sizeAll();
+        card._frames = await frameCount(item.file);
+        card._info = `${img.naturalWidth}×${img.naturalHeight} px` + (card._frames > 1 ? ` · ${card._frames} frames` : "");
+        $(".info", card).textContent = card._info;
+      };
+      img.src = item.file;
+      Object.assign(card, { _img: img, _tile: cat.tile, _item: item });
+      card.onclick = () => openLB(card);
+      card.onkeydown = e => { if (e.key === "Enter") openLB(card); };
+      $(".grid", sec).appendChild(card);
+    });
+    sections.appendChild(sec);
+  });
+
+  // category links: yoursite/#props etc.
+  function route() {
+    const id = (location.hash || "#all").slice(1);
+    if (!(id === "all" || CATS.some(c => c.id === id))) return;   // e.g. #contact just scrolls
+    $$("a", tabs).forEach(a => a.classList.toggle("on", a.dataset.id === id));
+    $$("section.cat").forEach(s => s.hidden = !(id === "all" || s.dataset.id === id));
+    sizeAll();
+  }
+  addEventListener("hashchange", () => { if (location.hash !== "#contact") scrollTo({ top: 0 }); route(); });
+  addEventListener("resize", sizeAll);
+  route();
+}
+
+/* ---------- lightbox ---------- */
+const lb = $("#lb"), lbStage = $("#lb-stage");
+let lbList = [], lbIdx = 0;
+function openLB(card) {
+  lbList = $$(".card").filter(c => !c.closest("section").hidden);
+  lbIdx = lbList.indexOf(card); showLB();
+  lb.classList.add("open"); document.body.style.overflow = "hidden";
+}
+function showLB() {
+  const card = lbList[lbIdx], img = card._img;
+  lbStage.innerHTML = "";
+  if (card._tile) {
+    const t = makeTile("lb-tile", card._item.file, card._tile === "iso");
+    tileBg(t, img, 2); lbStage.appendChild(t);
+  } else {
+    const big = img.cloneNode();
+    place(big, innerWidth - 160, innerHeight - 200, img.naturalHeight < 140 ? 2 : 1);   // native size; 2× only for small sprites
+    lbStage.appendChild(big);
+  }
+  $(".lb-cap .t").textContent = card._item.title;
+  $(".lb-cap .c").textContent = card._item.credit || "";
+  $(".lb-cap .s").textContent = card._info || "";
+}
+function closeLB() { lb.classList.remove("open"); document.body.style.overflow = ""; }
+const step = d => { lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLB(); };
+$(".prev", lb).onclick = e => { e.stopPropagation(); step(-1); };
+$(".next", lb).onclick = e => { e.stopPropagation(); step(1); };
+$(".close", lb).onclick = closeLB;
+lb.onclick = e => { if (e.target === lb) closeLB(); };
+addEventListener("keydown", e => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") closeLB();
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+});
+
+init();
+</script>
+</body>
+</html>

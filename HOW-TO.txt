@@ -1,0 +1,37 @@
+HOW THIS SITE WORKS
+===================
+
+Add work:      drop image files into a folder inside "images"
+               Formats: .png .apng .gif .webp .avif .jpg (animated PNG/WebP/GIF all animate)
+               (characters, props, buildings, tiles... or make a new folder = new category)
+Titles,
+credits,
+order:         images/cards.txt, one line per image:
+                 imagename = Female Knight, red | Copyright © Villain Games LLC
+               imagename = file name without the extension.
+               Newest work at the TOP: the line order is the order on the site.
+               Images not listed there yet show first, newest upload first.
+Your info:     settings.txt  (name, about, jobs, e-mail, Discord, category order)
+Logo/favicon:  put logo.png and/or favicon.png in the "assets" folder
+
+After uploading to GitHub, the site updates by itself in about a minute.
+(The upload starts a small script, build.py, that scans the image folders.)
+
+Don't upload manifest.json. GitHub makes its own copy every time.
+
+
+PREVIEW ON YOUR OWN COMPUTER (optional)
+---------------------------------------
+Open a terminal in this folder and run:
+
+    python3 build.py --serve
+
+It opens the site at http://localhost:8000 and also adds a ready-to-fill line
+to the top of images/cards.txt for every new image it finds. Ctrl+C stops it.
+(Double-clicking index.html won't work: browsers block pages from reading
+files straight off the disk.)
+
+
+ONE-TIME GITHUB SETUP
+---------------------
+Settings -> Pages -> "Build and deployment" -> Source: choose "GitHub Actions".

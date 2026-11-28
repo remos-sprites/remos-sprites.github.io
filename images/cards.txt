@@ -1,0 +1,54 @@
+# =====================================================================
+#  CARDS: the title and credit shown on each image, and their ORDER.
+#
+#  One line per image:   imagename = Title | Copyright © whoever
+#    imagename = the file name without the extension
+#                (9qI4zSKmFyYd6rURe4mcUP.png -> 9qI4zSKmFyYd6rURe4mcUP)
+#
+#  ORDER: newest work at the TOP. The order of the lines here is the
+#  order on the site (within each category).
+#  Images you upload without adding a line here appear first, newest upload first.
+#
+#  Leave a part empty to hide it:
+#    imagename = Female Knight, red |                  (title, no credit)
+#    imagename = | Copyright © Villain Games LLC       (credit, no title)
+#  "Copyright ©" with nothing after it counts as empty.
+# =====================================================================
+
+9qI4zSKmFyYd6rURe4mcUP = Champion, female | Copyright © Villain Games LLC
+bfi85yFSg4TgbsOOJRR3Z4 = Swordsman, armor | Copyright © Victor Zidaroiu
+47wH4utloJieG27kcy0bBz = Enemy robot | Copyright © Craig Leith, Teamworks Pacific, Ltd.
+agZdJLY39Qac0z2byTEYmp = Croco | Copyright © Craig Leith, Teamworks Pacific, Ltd.
+aMqzhoU0CPfc6xO4e5g1jC = Knight, mounted | Copyright © Jürgen Novak
+1XXNNS402kFdbAaj1It3Kn = Barbarian, attack_01 | Copyright © Chris Swiader, Corbet Weller – Uncharted Interactive
+8qNvs3IRdIMg2hkXXSpkvM = Lydia, idle | Copyright © Terry Lanfranco Murgia
+avo9XfP8J9kcebSTnzWlBd = Kentarou, run | Copyright © Arthur Yarbrough
+iPgB1z6XYySdNAPlb9LaWt = Kyoko, walk - smg | Copyright © Arthur Yarbrough
+jgbuVS3Uo8cf9PyyYBFX8h = Vox, pose | Copyright © Joshua Renz
+eY5F53tr9QNehcZZSTtuo0 = Thekios, pose | Copyright © Joshua Renz
+h7gSmZhYynyf3Z9bPNFtU2 = Phoenix, pose | Copyright © Joshua Renz
+iEkfnk185j5eCo3DXCEcmu = Viking, pose | Copyright © Intro Wizard Technologies
+39na8dX2tjPeZboQHFETIU = Remithe, pose | Copyright © Mark Anderson
+gbUjWGXfSTHclRMO72PW8J = chibi, mage | Copyright © Ryan, AnimeCon
+
+7fx7w8JQhOOei8mbn3nZdF = Tavern | Concept Copyright © Polywick Studio, Ferdinand Ladera
+eh8UQhcxKVEfKqEOp8OUFA = Blue house, OpenGameArt | Copyright © me! :)
+a2AXHWRsqCRbZGPYHf5ZdV = House, OpenGameArt | Copyright © me! :)
+0GGH65D5Nofea9m9Yf9kTd = Temple, wip | Copyright © Gaming Addict Studios
+0Xgaqs4UkuPdKzi8qh3keF = House, practice | Copyright © me! :)
+5Ziv6LUti9tezIprE7YIwi = House, practice | Copyright © me! :)
+
+0GAt56qPksDbJkykQO8uAP = Trebuchet, moved | Copyright © Shawn Spencer – Age of Fantasy (Age of Empires II mod)
+UCWJBhF = Trebuchet, attack, collapse | Copyright © Shawn Spencer – Age of Fantasy (Age of Empires II mod)
+
+3BgBr1rBcmtfU8d6H0Q0Qg = Catapult, OpenGameArt | Copyright © me! :)
+6AqsnRudR7Ae5juDvRxE5s = Simple cart, OpenGameArt | Copyright © me! :)
+9n0Y0S0oKcCeDQ1flY2IiN = Battering ram, practice | Copyright © me! :)
+1FFNegmfvskccz7I7Gq59c = Old outpost, OpenGameArt | Copyright © me! :)
+8U56tgAbEz1eVchDsm2t6j = Tree 01, practice | Copyright © me! :)
+34RKi9TZKzGdA0GePs9kFZ = Tree 02, practice | Copyright © me! :)
+ky3rTlKkEAhdD6tZAWaEwz = Tree 03, practice | Copyright © me! :)
+02Os42n62Kwb6FuBlJcOQN = Well, practice | Copyright © me! :)
+
+iPCvxOZOCVxeUhl0CXL107 = Queen's Wish: The Conqueror | Copyright © Spiderweb Software, Inc.
+4L8p67ZCcKPeU8sBo9GjtI = Queen's Wish: The Conqueror | Copyright © Spiderweb Software, Inc.

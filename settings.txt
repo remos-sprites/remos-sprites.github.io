@@ -1,0 +1,38 @@
+# =====================================================================
+#  SITE SETTINGS
+#  Format:   key: value
+#  Lines starting with # are notes and are ignored.
+# =====================================================================
+
+name: Remos
+full name: Remos Turcoman
+tab title: Game Sprites Workshop
+tagline: Pre-rendered 3D sprites for games: characters, props, buildings and tiles.
+
+# ---------- About ----------
+about: I make pre-rendered sprites for games. I model, texture, rig and animate everything in 3D, then render it out as frames ready for your engine. I can can create fully animated characters, props, tiles, buildings, environments.
+
+# One line per job:   job: Role | Company | Years
+job: Character Artist & Animator | Metawe, Inc. | 2021 – present
+job: Props and Creature Artist | Spiderweb Software, Inc. | 2018 – present
+job: Character Artist & Animator | Villain Games, LLC | 2016 – 2022
+
+# ---------- Contact ----------
+# available: yes   -> green "Available for work"
+# available: no    -> red "Currently unavailable"
+available: yes
+availability note: For inquiries, reach me on Discord or by e-mail.
+email: valarinPath@gmail.com
+discord: canes.hayden
+
+# Extra links, one per line:   link: Name | https://address
+# link: ArtStation | https://www.artstation.com/yourname
+
+# ---------- Categories ----------
+# Every folder inside "images" becomes a category automatically.
+# This line sets the order (folder names). Folders not listed here go at the end.
+categories: Characters, Props, Buildings, Tiles
+
+# Folders whose images should be shown as a repeating floor:
+iso tiles: tiles
+square tiles:
