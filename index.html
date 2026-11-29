@@ -112,7 +112,7 @@ img.sprite { display: block; }
 footer { border-top: 1px solid var(--dark); box-shadow: 0 -1px 0 var(--edge); padding: 20px 0 40px; color: var(--faint); font-size: 13px; }
 
 /* ---------- lightbox ---------- */
-.lb { position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(18,18,18,.97); }
+.lb { position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 96px; background: rgba(18,18,18,.97); }
 .lb.open { display: flex; }
 .lb-stage { padding: 32px; min-width: 220px; min-height: 180px; display: flex; align-items: center; justify-content: center; }
 .lb-tile { width: min(78vw, 720px); height: min(56vh, 440px); }
@@ -120,12 +120,11 @@ footer { border-top: 1px solid var(--dark); box-shadow: 0 -1px 0 var(--edge); pa
 .lb-view img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: none; user-select: none; -webkit-user-drag: none; }
 .lb-view.pannable { cursor: grab; }
 .lb-view.dragging { cursor: grabbing; }
-.lb-cap .h { font-size: 12px; color: var(--faint); margin-top: 6px; opacity: .8; }
-@media (hover: none) { .lb-cap .h { display: none; } }
-.lb-cap { text-align: center; }
+.lb-wait { color: var(--faint); font-size: 14px; }
+
+.lb-cap { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; pointer-events: none; }   /* stays put while zooming */
 .lb-cap .t { font-size: 16px; color: var(--accent); letter-spacing: .1em; }
 .lb-cap .c { font-size: 14px; color: var(--dim); margin-top: 2px; }
-.lb-cap .s { font-size: 13px; color: var(--faint); }
 .lb button { position: absolute; background: none; border: 0; color: var(--dim); font-size: 34px; line-height: 1; padding: 20px; cursor: pointer; }
 .lb button:hover { color: var(--accent); }
 .lb .prev { left: 4px; top: 50%; transform: translateY(-50%); }
@@ -189,7 +188,7 @@ footer { border-top: 1px solid var(--dark); box-shadow: 0 -1px 0 var(--edge); pa
   <button class="close" aria-label="Close">×</button>
   <button class="prev" aria-label="Previous">‹</button>
   <div class="lb-stage" id="lb-stage"></div>
-  <div class="lb-cap"><div class="t serif"></div><div class="c"></div><div class="s"></div><div class="h">Scroll to zoom · drag to move · double-click to reset</div></div>
+  <div class="lb-cap"><div class="t serif"></div><div class="c"></div></div>
   <button class="next" aria-label="Next">›</button>
 </div>
 
@@ -297,34 +296,6 @@ function sizeAll() {
     if (card._tile) tileBg($(".tilefill", card), img, 1);
     else place(img, slot.clientWidth - 24, slot.clientHeight - 24, 1);
   });
-}
-
-async function frameCount(url) {
-  // reads the frame count from animated GIF, PNG/APNG and WebP files
-  try {
-    const b = new Uint8Array(await (await fetch(url)).arrayBuffer());
-    const at = (i, s) => s.split("").every((ch, k) => b[i + k] === ch.charCodeAt(0));
-    if (at(0, "GIF8")) {
-      let n = 0;
-      for (let i = 0; i < b.length - 2; i++) if (b[i] === 0x21 && b[i + 1] === 0xF9 && b[i + 2] === 0x04) n++;
-      return Math.max(1, n);
-    }
-    if (b[0] === 0x89 && at(1, "PNG")) {                       // APNG: 'acTL' chunk holds the frame count
-      for (let i = 8; i < Math.min(b.length, 4096); i++)
-        if (at(i, "acTL")) return ((b[i + 4] << 24) | (b[i + 5] << 16) | (b[i + 6] << 8) | b[i + 7]) >>> 0;
-      return 1;
-    }
-    if (at(0, "RIFF") && at(8, "WEBP")) {                      // animated WebP: one 'ANMF' chunk per frame
-      let n = 0, i = 12;
-      while (i + 8 <= b.length) {
-        const size = b[i + 4] | (b[i + 5] << 8) | (b[i + 6] << 16) | (b[i + 7] << 24);
-        if (at(i, "ANMF")) n++;
-        i += 8 + size + (size & 1);
-      }
-      return Math.max(1, n);
-    }
-    return 1;
-  } catch { return 0; }
 }
 
 /* ---------- assets: logo + favicon, shown only if the file exists ---------- */
@@ -462,11 +433,11 @@ async function init() {
 }
 
 /* ---------- lightbox, with zoom: mouse wheel or + / - keys, drag to move, double-click to reset ---------- */
-const ZOOM_MIN = 1, ZOOM_MAX = 4;       // whole steps only (1×, 2×, 3×, 4×), so pixels stay sharp
+const ZOOM_STEPS = [0.5, 1, 2, 3, 4];   // ½× to 4×; 1× and up stay pixel-sharp
 const lb = $("#lb"), lbStage = $("#lb-stage");
 let lbList = [], lbIdx = 0;
-const Z = { card: null, el: null, view: null, level: 1, start: 1, fit: false, x: 0, y: 0 };
-const lbBox = () => [innerWidth - 160, innerHeight - 220];
+const Z = { card: null, el: null, view: null, steps: ZOOM_STEPS, level: 1, start: 1, x: 0, y: 0 };
+const lbBox = () => [innerWidth - 160, innerHeight - 190];
 
 function openLB(card) {
   lbList = $$(".card").filter(c => !c.closest("section").hidden);
@@ -476,11 +447,13 @@ function openLB(card) {
 function showLB() {
   const card = lbList[lbIdx], img = card._img;
   Z.card = null;
+  $(".lb-cap .t").textContent = card._item.title || "";
+  $(".lb-cap .c").textContent = card._item.credit || "";
   if (!(img.complete && img.naturalWidth)) {                  // still downloading (or never scrolled to): wait for the whole file
-    lbStage.innerHTML = ""; $(".lb-cap .t").textContent = card._item.title || ""; $(".lb-cap .c").textContent = ""; $(".lb-cap .s").textContent = "Loading…";
+    lbStage.innerHTML = `<div class="lb-wait">Loading…</div>`;
     const again = () => { if (lbList[lbIdx] === card && lb.classList.contains("open")) showLB(); };
     img.addEventListener("load", again, { once: true });
-    img.addEventListener("error", () => { if (lbList[lbIdx] === card) $(".lb-cap .s").textContent = "Couldn't load this image."; }, { once: true });
+    img.addEventListener("error", () => { if (lbList[lbIdx] === card) lbStage.innerHTML = `<div class="lb-wait">Couldn't load this image.</div>`; }, { once: true });
     if (!img.src) img.src = card._item.file;
     return;
   }
@@ -489,50 +462,47 @@ function showLB() {
   if (card._tile) {
     Z.el = makeTile("lb-tile", card._item.file, card._tile === "iso"); Z.view = null;
     lbStage.appendChild(Z.el);
-    Z.start = Z.level = 2; Z.fit = false;
+    Z.steps = ZOOM_STEPS; Z.start = Z.level = 2;
   } else {
     Z.view = document.createElement("div"); Z.view.className = "lb-view";
     Z.el = img.cloneNode(); Z.el.draggable = false;
     Z.view.appendChild(Z.el); lbStage.appendChild(Z.view);
     const [bw, bh] = lbBox();
-    Z.fit = img.naturalWidth > bw * dpr() || img.naturalHeight > bh * dpr();   // bigger than the screen at 1×
-    let s = img.naturalHeight < 140 ? 2 : 1;                                     // small sprites open at 2×
-    while (s > 1 && (img.naturalWidth * s > bw * dpr() || img.naturalHeight * s > bh * dpr())) s--;
-    Z.start = Z.level = Z.fit ? 0 : s;                                           // 0 = scaled down to fit
+    const fit = Math.min(bw * dpr() / img.naturalWidth, bh * dpr() / img.naturalHeight);   // scale that fits the screen
+    if (fit < 1) {                                            // bigger than the screen: open scaled to fit
+      Z.steps = [...new Set([Math.min(fit, 0.5), fit, ...ZOOM_STEPS.filter(s => s > fit)])].sort((a, b) => a - b);
+      Z.start = fit;
+    } else {
+      Z.steps = ZOOM_STEPS;
+      let s = img.naturalHeight < 140 ? 2 : 1;                  // small sprites open at 2×
+      while (s > 1 && s > fit) s--;
+      Z.start = s;
+    }
+    Z.level = Z.start;
   }
-  $(".lb-cap .t").textContent = card._item.title;
-  $(".lb-cap .c").textContent = card._item.credit || "";
   applyZoom();
-  if (card._frames === undefined) {                            // read the frame count only when someone opens it
-    card._frames = null;
-    frameCount(card._item.file).then(n => { card._frames = n; if (Z.card === card) applyZoom(); });
-  }
 }
 function applyZoom() {
   const card = Z.card; if (!card) return;
   const img = card._img, [bw, bh] = lbBox();
-  if (card._tile) tileBg(Z.el, img, Z.level);
-  else {
-    let w, h;
-    if (Z.level === 0) { const k = Math.min(bw / img.naturalWidth, bh / img.naturalHeight); w = img.naturalWidth * k; h = img.naturalHeight * k; }
-    else { w = img.naturalWidth * Z.level / dpr(); h = img.naturalHeight * Z.level / dpr(); }
-    Z.el.classList.toggle("thumb", Z.level === 0);
-    Z.el.style.width = w + "px"; Z.el.style.height = h + "px";
-    const vw = Math.min(w, bw), vh = Math.min(h, bh), mx = (w - vw) / 2, my = (h - vh) / 2;
-    Z.view.style.width = vw + "px"; Z.view.style.height = vh + "px";
-    Z.x = Math.max(-mx, Math.min(mx, Z.x)); Z.y = Math.max(-my, Math.min(my, Z.y));   // never drag it out of view
-    Z.el.style.transform = `translate(-50%, -50%) translate(${Z.x}px, ${Z.y}px)`;
-    Z.view.classList.toggle("pannable", mx > 0 || my > 0);
-  }
-  const zoom = Z.level === 0 ? "scaled to fit" : Z.level === 1 ? "actual size" : `${Z.level}×`;
-  $(".lb-cap .s").textContent = `${img.naturalWidth}×${img.naturalHeight} px` + (card._frames > 1 ? ` · ${card._frames} frames` : "") + ` · ${zoom}`;
+  if (card._tile) { tileBg(Z.el, img, Z.level); return; }
+  const w = img.naturalWidth * Z.level / dpr(), h = img.naturalHeight * Z.level / dpr();
+  Z.el.classList.toggle("thumb", Z.level < 1 || !Number.isInteger(Z.level));   // below 1× it's a smooth preview
+  Z.el.style.width = w + "px"; Z.el.style.height = h + "px";
+  const vw = Math.min(w, bw), vh = Math.min(h, bh), mx = (w - vw) / 2, my = (h - vh) / 2;
+  Z.view.style.width = vw + "px"; Z.view.style.height = vh + "px";
+  Z.x = Math.max(-mx, Math.min(mx, Z.x)); Z.y = Math.max(-my, Math.min(my, Z.y));   // never drag it out of view
+  Z.el.style.transform = `translate(-50%, -50%) translate(${Z.x}px, ${Z.y}px)`;
+  Z.view.classList.toggle("pannable", mx > 0 || my > 0);
 }
 function zoomBy(dir, cx, cy) {
   if (!Z.card) return;
-  const min = Z.card._tile ? ZOOM_MIN : (Z.fit ? 0 : ZOOM_MIN);
-  const next = Math.max(min, Math.min(ZOOM_MAX, Z.level === 0 ? (dir > 0 ? 1 : 0) : Z.level + dir));
+  const steps = Z.card._tile ? ZOOM_STEPS : Z.steps;
+  let i = steps.findIndex(s => s >= Z.level - 1e-9);
+  if (i < 0) i = steps.length - 1;
+  const next = steps[Math.max(0, Math.min(steps.length - 1, i + dir))];
   if (next === Z.level) return;
-  if (!Z.card._tile && Z.level > 0 && next > 0 && cx !== undefined) {      // keep the spot under the mouse in place
+  if (!Z.card._tile && cx !== undefined) {                     // keep the spot under the mouse in place
     const r = Z.view.getBoundingClientRect(), k = next / Z.level;
     const ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2);
     Z.x = (Z.x - ox) * k + ox; Z.y = (Z.y - oy) * k + oy;
