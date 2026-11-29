@@ -42,11 +42,14 @@ a:hover { color: var(--accent); }
 .layout { display: grid; grid-template-columns: 172px 1fr; gap: 36px; align-items: start; padding-top: 48px; }
 .side { position: sticky; top: 48px; }
 .logo { display: block; margin-bottom: 22px; }
-.logo img { display: block; max-width: 64px; max-height: 64px; }
+/* logo + name centered under the width of "THE ONLINE PORTFOLIO OF" */
+.brand { display: inline-block; text-align: center; margin-bottom: 30px; }
+.logo img { display: block; max-width: 64px; max-height: 64px; margin: 0 auto; }
 .site-title { line-height: 1.25; }
 .site-title small { display: block; font-size: 10px; letter-spacing: .08em; white-space: nowrap; color: var(--dim); margin-bottom: 6px; }
 .site-title span { display: block; font-size: 22px; color: var(--accent); }
 .tagline { color: var(--dim); font-size: 13px; line-height: 1.5; margin: 12px 0 30px; }
+.brand + .tagline { margin-top: -18px; }
 
 .menu { font-size: 12px; }
 .tabs { display: flex; flex-direction: column; border-left: 1px solid var(--edge); }
@@ -124,10 +127,12 @@ footer { border-top: 1px solid var(--dark); box-shadow: 0 -1px 0 var(--edge); pa
 @media (max-width: 860px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 32px; }
   .side { min-width: 0; position: static; border-bottom: 1px solid var(--dark); box-shadow: 0 1px 0 var(--edge); margin-bottom: 32px; }
-  .logo img { max-width: 52px; max-height: 52px; }
+  .brand { display: block; text-align: left; margin-bottom: 18px; }
+  .logo img { max-width: 52px; max-height: 52px; margin: 0; }
   .site-title small { display: inline; font-size: 12px; margin: 0; }
   .site-title span { display: inline; font-size: 19px; margin-left: 6px; }
   .tagline { margin: 8px 0 20px; }
+  .brand + .tagline { margin-top: -10px; }
   .tabs { flex-direction: row; gap: 12px; letter-spacing: .05em; border-left: 0; overflow-x: auto; scrollbar-width: none; }
   .tabs a { padding: 0 0 14px; margin: 0 0 -1px; border-left: 0; border-bottom: 2px solid transparent; font-size: 11px; }
   .menu .contact { display: none; }
@@ -141,8 +146,10 @@ footer { border-top: 1px solid var(--dark); box-shadow: 0 -1px 0 var(--edge); pa
 
 <div class="wrap layout">
   <aside class="side">
-    <a class="logo" id="logo" href="#all" hidden></a>
-    <h1 class="site-title serif" id="title"></h1>
+    <div class="brand">
+      <a class="logo" id="logo" href="#all" hidden></a>
+      <h1 class="site-title serif" id="title"></h1>
+    </div>
     <p class="tagline" id="tagline"></p>
     <nav class="menu serif">
       <div class="tabs" id="tabs"></div>
@@ -328,7 +335,7 @@ async function init() {
 
   document.title = S["tab title"] || `${name} — Portfolio`;
   $("#title").innerHTML = `<small>THE ONLINE PORTFOLIO OF</small><span>${esc(name).toUpperCase()}</span>`;
-  $("#tagline").textContent = S.tagline || "";
+  if (S.tagline) $("#tagline").textContent = S.tagline; else $("#tagline").remove();
   // footer: copyright + reuse notice ("footer note:" in settings.txt replaces the second sentence if you ever add it)
   $("#copy").textContent = `© ${new Date().getFullYear()} ${S["full name"] || name} and respective clients. ` +
     (S["footer note"] || "Artwork not for reuse without permission.");
@@ -443,9 +450,11 @@ function openLB(card) {
 }
 function showLB() {
   const card = lbList[lbIdx], img = card._img;
-  if (!img.naturalWidth) {                                    // not loaded yet (never scrolled to): load it, then show
+  if (!(img.complete && img.naturalWidth)) {                  // still downloading (or never scrolled to): wait for the whole file
     lbStage.innerHTML = ""; $(".lb-cap .t").textContent = card._item.title || ""; $(".lb-cap .c").textContent = ""; $(".lb-cap .s").textContent = "Loading…";
-    img.addEventListener("load", () => { if (lbList[lbIdx] === card) showLB(); }, { once: true });
+    const again = () => { if (lbList[lbIdx] === card && lb.classList.contains("open")) showLB(); };
+    img.addEventListener("load", again, { once: true });
+    img.addEventListener("error", () => { if (lbList[lbIdx] === card) $(".lb-cap .s").textContent = "Couldn't load this image."; }, { once: true });
     if (!img.src) img.src = card._item.file;
     return;
   }

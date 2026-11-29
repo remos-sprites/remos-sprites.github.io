@@ -10,7 +10,7 @@ tab title: Game Sprites Workshop
 tagline: Pre-rendered 3D sprites for games: characters, props, buildings and tiles.
 
 # ---------- About ----------
-about: I make pre-rendered sprites for games. I model, texture, rig and animate everything in 3D, then render it out as frames ready for your engine. I can can create fully animated characters, props, tiles, buildings, environments.
+about: I make pre-rendered sprites for games. I model, texture, rig and animate everything in 3D, then render it out as frames ready for your engine. I can create fully animated characters, props, tiles, buildings, environments.
 
 # One line per job:   job: Role | Company | Years
 job: Character Artist & Animator | Metawe, Inc. | 2021 – present
@@ -34,5 +34,5 @@ discord: canes.hayden
 categories: Characters, Props, Buildings, Tiles
 
 # Folders whose images should be shown as a repeating floor:
-iso tiles: tiles
+iso tiles:
 square tiles:
