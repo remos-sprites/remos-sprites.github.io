@@ -36,25 +36,25 @@ a { color: var(--text); text-decoration: none; }
 a:hover { color: var(--accent); }
 ::selection { background: var(--accent); color: #000; }
 .serif { font-family: var(--serif); font-weight: 700; letter-spacing: .1em; }
-.wrap { max-width: 1320px; margin: 0 auto; padding: 0 28px; }
+.wrap { max-width: 1640px; margin: 0 auto; padding: 0 28px; }
 
 /* ---------- layout: sidebar on the left, work on the right ---------- */
-.layout { display: grid; grid-template-columns: 210px 1fr; gap: 56px; align-items: start; padding-top: 48px; }
+.layout { display: grid; grid-template-columns: 172px 1fr; gap: 36px; align-items: start; padding-top: 48px; }
 .side { position: sticky; top: 48px; }
 .logo { display: block; margin-bottom: 22px; }
-.logo img { display: block; max-width: 72px; max-height: 72px; }
+.logo img { display: block; max-width: 64px; max-height: 64px; }
 .site-title { line-height: 1.25; }
-.site-title small { display: block; font-size: 11px; letter-spacing: .16em; color: var(--dim); margin-bottom: 6px; }
-.site-title span { display: block; font-size: 24px; color: var(--accent); }
-.tagline { color: var(--dim); font-size: 14px; line-height: 1.55; margin: 14px 0 36px; }
+.site-title small { display: block; font-size: 10px; letter-spacing: .08em; white-space: nowrap; color: var(--dim); margin-bottom: 6px; }
+.site-title span { display: block; font-size: 22px; color: var(--accent); }
+.tagline { color: var(--dim); font-size: 13px; line-height: 1.5; margin: 12px 0 30px; }
 
 .menu { font-size: 12px; }
 .tabs { display: flex; flex-direction: column; border-left: 1px solid var(--edge); }
 .menu a { color: var(--dim); white-space: nowrap; }
-.tabs a { padding: 8px 0 8px 16px; margin-left: -1px; border-left: 2px solid transparent; }
+.tabs a { padding: 7px 0 7px 14px; margin-left: -1px; border-left: 2px solid transparent; }
 .menu a:hover { color: var(--text); }
 .tabs a.on { color: var(--accent); border-color: var(--accent); }
-.menu .contact { display: inline-block; margin-top: 28px; padding-left: 17px; }
+.menu .contact { display: inline-block; margin-top: 24px; padding-left: 15px; }
 .menu .contact:hover { color: var(--accent); }
 
 .content { min-width: 0; }
@@ -388,6 +388,13 @@ async function init() {
         .sort((a, b) => (a.pos < 0) !== (b.pos < 0) ? (a.pos < 0 ? -1 : 1) : a.pos < 0 ? b.t - a.t : a.pos - b.pos),
     }));
 
+  // load each sprite only when its card is about to scroll into view
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    const card = en.target; io.unobserve(card);
+    if (!card._img.src) card._img.src = card._item.file;
+  }), { rootMargin: "800px 0px" });
+
   const tabs = $("#tabs"), sections = $("#sections");
   tabs.innerHTML = CATS.map(c => `<a href="#${c.id}" data-id="${c.id}">${esc(c.name).toUpperCase()}</a>`).join("") + `<a href="#all" data-id="all">ALL</a>`;
   CATS.forEach(cat => {
@@ -403,13 +410,9 @@ async function init() {
       const img = new Image();
       img.className = "sprite"; img.alt = item.title || item.credit || "";
       $(".slot", card).appendChild(cat.tile ? makeTile("tilefill", item.file, cat.tile === "iso") : img);
-      img.onload = async () => {
-        sizeAll();
-        card._frames = await frameCount(item.file);
-        card._info = `${img.naturalWidth}×${img.naturalHeight} px` + (card._frames > 1 ? ` · ${card._frames} frames` : "");   // shown only in the enlarged view
-      };
-      img.src = item.file;
+      img.onload = () => { sizeAll(); if (card._tile) tileBg($(".tilefill", card), img, 1); };
       Object.assign(card, { _img: img, _tile: cat.tile, _item: item });
+      io.observe(card);
       card.onclick = () => openLB(card);
       card.onkeydown = e => { if (e.key === "Enter") openLB(card); };
       $(".grid", sec).appendChild(card);
@@ -440,6 +443,12 @@ function openLB(card) {
 }
 function showLB() {
   const card = lbList[lbIdx], img = card._img;
+  if (!img.naturalWidth) {                                    // not loaded yet (never scrolled to): load it, then show
+    lbStage.innerHTML = ""; $(".lb-cap .t").textContent = card._item.title || ""; $(".lb-cap .c").textContent = ""; $(".lb-cap .s").textContent = "Loading…";
+    img.addEventListener("load", () => { if (lbList[lbIdx] === card) showLB(); }, { once: true });
+    if (!img.src) img.src = card._item.file;
+    return;
+  }
   lbStage.innerHTML = "";
   if (card._tile) {
     const t = makeTile("lb-tile", card._item.file, card._tile === "iso");
@@ -451,7 +460,12 @@ function showLB() {
   }
   $(".lb-cap .t").textContent = card._item.title;
   $(".lb-cap .c").textContent = card._item.credit || "";
-  $(".lb-cap .s").textContent = card._info || "";
+  const info = () => `${img.naturalWidth}×${img.naturalHeight} px` + (card._frames > 1 ? ` · ${card._frames} frames` : "");
+  $(".lb-cap .s").textContent = info();
+  if (card._frames === undefined) {                            // read the frame count only when someone opens it
+    card._frames = null;
+    frameCount(card._item.file).then(n => { card._frames = n; if (lbList[lbIdx] === card) $(".lb-cap .s").textContent = info(); });
+  }
 }
 function closeLB() { lb.classList.remove("open"); document.body.style.overflow = ""; }
 const step = d => { lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLB(); };
