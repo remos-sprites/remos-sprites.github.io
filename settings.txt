@@ -7,7 +7,8 @@
 name: Remos
 full name: Remos Turcoman
 tab title: Game Sprites Workshop
-tagline: Pre-rendered 3D sprites for games: characters, props, buildings and tiles.
+# tagline: Pre-rendered 3D sprites for games: characters, props, buildings and tiles.
+tagline:
 
 # ---------- About ----------
 about: I make pre-rendered sprites for games. I model, texture, rig and animate everything in 3D, then render it out as frames ready for your engine. I can create fully animated characters, props, tiles, buildings, environments.
