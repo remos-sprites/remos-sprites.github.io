@@ -101,6 +101,8 @@ img.sprite { display: block; }
 .contacts li > span { font-size: 14px; color: var(--faint); }
 .contacts a { color: var(--accent); }
 .contacts a:hover { color: var(--bright); }
+.reveal { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.reveal:hover { color: var(--bright); }
 
 footer { border-top: 1px solid var(--dark); box-shadow: 0 -1px 0 var(--edge); padding: 20px 0 40px; color: var(--faint); font-size: 13px; }
 
@@ -343,7 +345,15 @@ async function init() {
   }
   const contacts = $("#contacts");
   const crow = (label, html) => contacts.insertAdjacentHTML("beforeend", `<li><span>${label}</span><div>${html}</div></li>`);
-  if (S.email) crow("E-mail", `<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`);
+  if (S.email) {
+    // the address only appears after a click: most spam bots never click
+    crow("E-mail", `<button class="reveal" type="button">Show e-mail</button>`);
+    $(".reveal", contacts).onclick = e => {
+      const a = document.createElement("a");
+      a.href = "mailto:" + S.email; a.textContent = S.email;
+      e.currentTarget.replaceWith(a);
+    };
+  }
   if (S.discord) crow("Discord", esc(S.discord));
   S.links.forEach(l => crow(esc(l.label), `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>`));
 
@@ -379,7 +389,7 @@ async function init() {
     }));
 
   const tabs = $("#tabs"), sections = $("#sections");
-  tabs.innerHTML = `<a href="#all" data-id="all">ALL</a>` + CATS.map(c => `<a href="#${c.id}" data-id="${c.id}">${esc(c.name).toUpperCase()}</a>`).join("");
+  tabs.innerHTML = CATS.map(c => `<a href="#${c.id}" data-id="${c.id}">${esc(c.name).toUpperCase()}</a>`).join("") + `<a href="#all" data-id="all">ALL</a>`;
   CATS.forEach(cat => {
     const sec = document.createElement("section");
     sec.className = "cat"; sec.dataset.id = cat.id;
@@ -387,7 +397,7 @@ async function init() {
     cat.items.forEach(item => {
       const card = document.createElement("div");
       card.className = "card metal"; card.tabIndex = 0;
-      card.innerHTML = `<div class="slot"></div><div class="meta"><div class="title"></div><div class="credit"></div><div class="info">&nbsp;</div></div>`;
+      card.innerHTML = `<div class="slot"></div><div class="meta"><div class="title"></div><div class="credit"></div></div>`;
       if (item.title) $(".title", card).textContent = item.title; else $(".title", card).remove();
       if (item.credit) $(".credit", card).textContent = item.credit; else $(".credit", card).remove();
       const img = new Image();
@@ -396,8 +406,7 @@ async function init() {
       img.onload = async () => {
         sizeAll();
         card._frames = await frameCount(item.file);
-        card._info = `${img.naturalWidth}×${img.naturalHeight} px` + (card._frames > 1 ? ` · ${card._frames} frames` : "");
-        $(".info", card).textContent = card._info;
+        card._info = `${img.naturalWidth}×${img.naturalHeight} px` + (card._frames > 1 ? ` · ${card._frames} frames` : "");   // shown only in the enlarged view
       };
       img.src = item.file;
       Object.assign(card, { _img: img, _tile: cat.tile, _item: item });
