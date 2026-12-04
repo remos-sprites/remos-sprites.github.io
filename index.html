@@ -22,6 +22,10 @@
   --dark: #111111;
   --hi: rgba(255, 255, 255, .05);
   --slot: #161616;
+  /* checkerboard behind sprites: neutral grey, low contrast, light enough to show ground shadows */
+  --check-a: #2a2a2a;
+  --check-b: #2f2f2f;
+  --check-size: 16px;
   --text: #b5b5b5;
   --bright: #d8d8d8;
   --dim: #858585;
@@ -72,8 +76,15 @@ section.cat { margin-bottom: 56px; }
 .metal { background: linear-gradient(180deg, var(--metal-1), var(--metal-2)); border: 1px solid var(--dark); box-shadow: inset 1px 1px 0 var(--hi), 0 0 0 1px var(--edge); }
 .card { padding: 8px; cursor: zoom-in; outline: none; transition: box-shadow .15s, transform .15s; }
 .card:hover, .card:focus-visible { transform: translateY(-2px); box-shadow: inset 1px 1px 0 var(--hi), 0 0 0 1px var(--accent-lo); }
+.checker {
+  background-color: var(--check-a);
+  background-image: linear-gradient(45deg, var(--check-b) 25%, transparent 25%, transparent 75%, var(--check-b) 75%),
+                    linear-gradient(45deg, var(--check-b) 25%, transparent 25%, transparent 75%, var(--check-b) 75%);
+  background-size: calc(var(--check-size) * 2) calc(var(--check-size) * 2);
+  background-position: 0 0, var(--check-size) var(--check-size);
+}
 .slot { height: 240px; display: flex; align-items: center; justify-content: center; overflow: hidden;
-  background: var(--slot); border: 1px solid var(--dark); box-shadow: inset 0 2px 10px rgba(0,0,0,.5); }
+  border: 1px solid var(--dark); box-shadow: inset 0 2px 8px rgba(0,0,0,.35); }
 .tilefill { width: 100%; height: 100%; }
 .meta { padding: 12px 6px 4px; text-align: center; min-width: 0; }
 .title { font-weight: 600; font-size: 15px; color: var(--text); transition: color .15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -402,7 +413,7 @@ async function init() {
     cat.items.forEach(item => {
       const card = document.createElement("div");
       card.className = "card metal"; card.tabIndex = 0;
-      card.innerHTML = `<div class="slot"></div><div class="meta"><div class="title"></div><div class="credit"></div></div>`;
+      card.innerHTML = `<div class="slot checker"></div><div class="meta"><div class="title"></div><div class="credit"></div></div>`;
       if (item.title) { $(".title", card).textContent = $(".title", card).title = item.title; } else $(".title", card).remove();
       if (item.credit) {
         // "Copyright © Villain Games LLC" -> small "Copyright ©" row + one-line name row (full text on hover)
@@ -475,7 +486,7 @@ function showLB() {
     lbStage.appendChild(Z.el);
     Z.steps = ZOOM_STEPS; Z.start = Z.level = 2;
   } else {
-    Z.view = document.createElement("div"); Z.view.className = "lb-view";
+    Z.view = document.createElement("div"); Z.view.className = "lb-view checker";
     Z.el = img.cloneNode(); Z.el.draggable = false;
     Z.view.appendChild(Z.el); lbStage.appendChild(Z.view);
     const [bw, bh] = lbBox();
