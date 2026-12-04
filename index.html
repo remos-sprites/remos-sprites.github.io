@@ -100,6 +100,11 @@ img.sprite { display: block; }
 .status { display: flex; align-items: center; gap: 9px; font-size: 14px; margin-bottom: 4px; }
 .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #c0454a; }
 .status.yes::before { background: #6fbf73; }
+/* availability under the name in the sidebar */
+.avail { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 12px; color: var(--dim); }
+.avail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c0454a; }
+.avail.yes::before { background: #6fbf73; box-shadow: 0 0 6px rgba(111,191,115,.7); }
+.avail:hover { color: var(--text); }
 .status-note { font-size: 14px; color: var(--dim); margin-bottom: 18px; }
 .contacts { list-style: none; display: grid; gap: 6px; }
 .contacts li { display: grid; grid-template-columns: 76px 1fr; }
@@ -156,6 +161,7 @@ footer { border-top: 1px solid var(--dark); box-shadow: 0 -1px 0 var(--edge); pa
     <div class="brand">
       <a class="logo" id="logo" href="#" hidden></a>
       <h1 class="site-title serif" id="title"></h1>
+      <a class="avail" id="avail" href="#contact" hidden></a>
     </div>
     <p class="tagline" id="tagline"></p>
     <nav class="menu serif">
@@ -309,8 +315,10 @@ function tryImage(paths, ok) {
 
 /* ================================ build the page ================================ */
 async function init() {
-  const S = parseSettings(await getText("settings.txt").catch(() => ""));
-  const cards = parseCards(await getText("images/cards.txt").catch(() => ""));
+  const listing = listImages().then(f => f, () => null);                 // start all three downloads at once
+  const [settingsTxt, cardsTxt] = await Promise.all([getText("settings.txt").catch(() => ""), getText("images/cards.txt").catch(() => "")]);
+  const S = parseSettings(settingsTxt);
+  const cards = parseCards(cardsTxt);
   const name = S.name || "Portfolio";
 
   document.title = S["tab title"] || `${name} — Portfolio`;
@@ -329,6 +337,10 @@ async function init() {
     const yes = /^(yes|true|y|1)$/i.test(S.available);
     $("#status").innerHTML = `<div class="status ${yes ? "yes" : ""}">${yes ? "Available for work" : "Currently unavailable"}</div>` +
       (S["availability note"] ? `<div class="status-note">${esc(S["availability note"])}</div>` : "");
+    // same status under your name in the sidebar, so visitors see it without scrolling
+    const av = $("#avail");
+    av.textContent = yes ? "Available for work" : "Currently unavailable";
+    av.classList.toggle("yes", yes); av.hidden = false;
   }
   const contacts = $("#contacts");
   const crow = (label, html) => contacts.insertAdjacentHTML("beforeend", `<li><span>${label}</span><div>${html}</div></li>`);
@@ -345,9 +357,8 @@ async function init() {
   S.links.forEach(l => crow(esc(l.label), `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>`));
 
   // categories from folders
-  let folders;
-  try { folders = await listImages(); }
-  catch {
+  const folders = await listing;
+  if (!folders) {
     $("#sections").innerHTML = `<p style="color:var(--dim)">Couldn't load the image list. To preview on your computer, run <b>python3 build.py --serve</b> in the site folder.</p>`;
     return;
   }
@@ -380,7 +391,7 @@ async function init() {
     if (!en.isIntersecting) return;
     const card = en.target; io.unobserve(card);
     if (!card._img.src) card._img.src = card._item.file;
-  }), { rootMargin: "800px 0px" });
+  }), { rootMargin: "300px 0px" });
 
   const tabs = $("#tabs"), sections = $("#sections");
   tabs.innerHTML = CATS.map(c => `<a href="#${c.id}" data-id="${c.id}">${esc(c.name).toUpperCase()}</a>`).join("");
