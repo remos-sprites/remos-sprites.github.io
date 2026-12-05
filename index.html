@@ -89,9 +89,6 @@ section.cat { margin-bottom: 56px; }
 .meta { padding: 12px 6px 4px; text-align: center; min-width: 0; }
 .title { font-weight: 600; font-size: 15px; color: var(--text); transition: color .15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card:hover .title, .card:focus-visible .title { color: var(--accent); }
-.credit { margin-top: 4px; }
-.cr-label { font-size: 11px; color: var(--faint); letter-spacing: .03em; }
-.cr-name { font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .info { font-size: 13px; color: var(--faint); }
 
 /* never let the browser blur a sprite when it's scaled up */
@@ -413,16 +410,8 @@ async function init() {
     cat.items.forEach(item => {
       const card = document.createElement("div");
       card.className = "card metal"; card.tabIndex = 0;
-      card.innerHTML = `<div class="slot checker"></div><div class="meta"><div class="title"></div><div class="credit"></div></div>`;
+      card.innerHTML = `<div class="slot checker"></div><div class="meta"><div class="title"></div></div>`;   // credit shows only in the enlarged view
       if (item.title) { $(".title", card).textContent = $(".title", card).title = item.title; } else $(".title", card).remove();
-      if (item.credit) {
-        // "Copyright © Villain Games LLC" -> small "Copyright ©" row + one-line name row (full text on hover)
-        const m = item.credit.match(/^(.*?copyright\s*(?:©|\(c\))?)\s*(.+)$/i);
-        const cr = $(".credit", card);
-        cr.innerHTML = `<div class="cr-label"></div><div class="cr-name"></div>`;
-        if (m) $(".cr-label", cr).textContent = m[1]; else $(".cr-label", cr).remove();
-        $(".cr-name", cr).textContent = $(".cr-name", cr).title = m ? m[2] : item.credit;
-      } else $(".credit", card).remove();
       const img = new Image();
       img.className = "sprite"; img.alt = item.title || item.credit || "";
       $(".slot", card).appendChild(cat.tile ? makeTile("tilefill", item.file, cat.tile === "iso") : img);
@@ -455,7 +444,7 @@ async function init() {
 }
 
 /* ---------- lightbox, with zoom: mouse wheel or + / - keys, drag to move, double-click to reset ---------- */
-const ZOOM_STEPS = [0.5, 1, 2, 3, 4];   // ½× to 4×; 1× and up stay pixel-sharp
+const ZOOM_STEPS = [0.25, 0.5, 1, 2, 3, 4];   // ¼× to 4×; 1× and up stay pixel-sharp
 const lb = $("#lb"), lbStage = $("#lb-stage");
 let lbList = [], lbIdx = 0;
 const Z = { card: null, el: null, view: null, steps: ZOOM_STEPS, level: 1, start: 1, x: 0, y: 0 };
@@ -492,7 +481,7 @@ function showLB() {
     const [bw, bh] = lbBox();
     const fit = Math.min(bw * dpr() / img.naturalWidth, bh * dpr() / img.naturalHeight);   // scale that fits the screen
     if (fit < 1) {                                            // bigger than the screen: open scaled to fit
-      Z.steps = [...new Set([Math.min(fit, 0.5), fit, ...ZOOM_STEPS.filter(s => s > fit)])].sort((a, b) => a - b);
+      Z.steps = [...ZOOM_STEPS.filter(s => s < fit), fit, ...ZOOM_STEPS.filter(s => s > fit)];   // fit slots in between
       Z.start = fit;
     } else {
       Z.steps = ZOOM_STEPS;
