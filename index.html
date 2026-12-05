@@ -55,12 +55,12 @@ a:hover { color: var(--accent); }
 .tagline { color: var(--dim); font-size: 13px; line-height: 1.5; margin: 12px 0 30px; }
 .brand + .tagline { margin-top: -18px; }
 
-.menu { font-size: 12px; }
+.menu { font-size: 15px; letter-spacing: .01em; }   /* regular font: real lowercase letters */
 .tabs { display: flex; flex-direction: column; border-left: 1px solid var(--edge); }
 .menu a { color: var(--dim); white-space: nowrap; }
 .tabs a { padding: 7px 0 7px 14px; margin-left: -1px; border-left: 2px solid transparent; }
 .menu a:hover { color: var(--text); }
-.tabs a.on { color: var(--accent); border-color: var(--accent); }
+.tabs a.on { color: var(--accent); border-color: var(--accent); font-weight: 600; }
 .menu .contact { display: inline-block; margin-top: 24px; padding-left: 15px; }
 .menu .contact:hover { color: var(--accent); }
 
@@ -109,10 +109,10 @@ img.sprite { display: block; }
 .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #c0454a; }
 .status.yes::before { background: #6fbf73; }
 /* availability under the name in the sidebar */
-.avail { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 12px; color: var(--dim); }
-.avail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c0454a; }
+.avail { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13.5px; color: var(--text); }
+.avail::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #c0454a; }
 .avail.yes::before { background: #6fbf73; box-shadow: 0 0 6px rgba(111,191,115,.7); }
-.avail:hover { color: var(--text); }
+.avail:hover { color: var(--bright); }
 .status-note { font-size: 14px; color: var(--dim); margin-bottom: 18px; }
 .contacts { list-style: none; display: grid; gap: 6px; }
 .contacts li { display: grid; grid-template-columns: 76px 1fr; }
@@ -154,7 +154,7 @@ footer { border-top: 1px solid var(--dark); box-shadow: 0 -1px 0 var(--edge); pa
   .tagline { margin: 8px 0 20px; }
   .brand + .tagline { margin-top: -10px; }
   .tabs { flex-direction: row; gap: 12px; letter-spacing: .05em; border-left: 0; overflow-x: auto; scrollbar-width: none; }
-  .tabs a { padding: 0 0 14px; margin: 0 0 -1px; border-left: 0; border-bottom: 2px solid transparent; font-size: 11px; }
+  .tabs a { padding: 0 0 14px; margin: 0 0 -1px; border-left: 0; border-bottom: 2px solid transparent; font-size: 14px; }
   .menu .contact { display: none; }
   .about { grid-template-columns: 1fr; }
   .about > div { padding: 28px 24px; }
@@ -172,9 +172,9 @@ footer { border-top: 1px solid var(--dark); box-shadow: 0 -1px 0 var(--edge); pa
       <a class="avail" id="avail" href="#contact" hidden></a>
     </div>
     <p class="tagline" id="tagline"></p>
-    <nav class="menu serif">
+    <nav class="menu">
       <div class="tabs" id="tabs"></div>
-      <a class="contact" href="#contact">CONTACT</a>
+      <a class="contact" href="#contact">Contact</a>
     </nav>
   </aside>
 
@@ -402,7 +402,7 @@ async function init() {
   }), { rootMargin: "300px 0px" });
 
   const tabs = $("#tabs"), sections = $("#sections");
-  tabs.innerHTML = CATS.map(c => `<a href="#${c.id}" data-id="${c.id}">${esc(c.name).toUpperCase()}</a>`).join("");
+  tabs.innerHTML = CATS.map(c => `<a href="#${c.id}" data-id="${c.id}">${esc(c.name)}</a>`).join("");
   CATS.forEach(cat => {
     const sec = document.createElement("section");
     sec.className = "cat"; sec.dataset.id = cat.id;
