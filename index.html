@@ -74,7 +74,7 @@ section.cat { margin-bottom: 56px; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
 .metal { background: linear-gradient(180deg, var(--metal-1), var(--metal-2)); border: 1px solid var(--dark); box-shadow: inset 1px 1px 0 var(--hi), 0 0 0 1px var(--edge); }
-.card { padding: 8px; cursor: zoom-in; outline: none; transition: box-shadow .15s, transform .15s; }
+.card { padding: 5px; cursor: zoom-in; outline: none; transition: box-shadow .15s, transform .15s; }
 .card:hover, .card:focus-visible { transform: translateY(-2px); box-shadow: inset 1px 1px 0 var(--hi), 0 0 0 1px var(--accent-lo); }
 .checker {
   background-color: var(--check-a);
@@ -86,8 +86,8 @@ section.cat { margin-bottom: 56px; }
 .slot { height: 240px; display: flex; align-items: center; justify-content: center; overflow: hidden;
   border: 1px solid var(--dark); box-shadow: inset 0 2px 8px rgba(0,0,0,.35); }
 .tilefill { width: 100%; height: 100%; }
-.meta { padding: 12px 6px 4px; text-align: center; min-width: 0; }
-.title { font-weight: 600; font-size: 15px; color: var(--text); transition: color .15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { padding: 9px 6px 2px; text-align: center; min-width: 0; }
+.title { font-weight: 600; font-size: 13px; letter-spacing: .01em; color: var(--text); transition: color .15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card:hover .title, .card:focus-visible .title { color: var(--accent); }
 .info { font-size: 13px; color: var(--faint); }
 
